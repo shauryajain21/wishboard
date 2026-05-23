@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WishBoard — Your Shopping Wishlist</title>
+    <meta name="description" content="A minimal, Notion-inspired shopping wishlist and assistant to track everything you want.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app" id="app">
+
+        <!-- ─── Sidebar ─── -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span class="logo-emoji">✦</span>
+                    <span class="logo-text">WishBoard</span>
+                </div>
+                <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" title="Collapse sidebar">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+
+            <div class="sidebar-search">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <input type="text" id="search-input" placeholder="Search items…" autocomplete="off" spellcheck="false">
+            </div>
+
+            <nav class="sidebar-nav" id="sidebar-nav">
+                <div class="nav-section-label">Views</div>
+                <button class="nav-item active" data-view="all" id="nav-all">
+                    <span class="nav-emoji">📋</span>
+                    <span class="nav-label">All Items</span>
+                    <span class="nav-badge" id="count-all">0</span>
+                </button>
+                <button class="nav-item" data-view="active" id="nav-active">
+                    <span class="nav-emoji">🎯</span>
+                    <span class="nav-label">Active</span>
+                    <span class="nav-badge" id="count-active">0</span>
+                </button>
+                <button class="nav-item" data-view="purchased" id="nav-purchased">
+                    <span class="nav-emoji">✅</span>
+                    <span class="nav-label">Purchased</span>
+                    <span class="nav-badge" id="count-purchased">0</span>
+                </button>
+
+                <div class="nav-section-label">Categories</div>
+                <div id="category-nav-list"></div>
+                <button class="nav-item nav-add" id="add-category-btn">
+                    <span class="nav-emoji">＋</span>
+                    <span class="nav-label">Add category</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer" id="sidebar-footer">
+                <div class="stat-pill">
+                    <span class="stat-label">Wishlist</span>
+                    <span class="stat-value" id="stat-total">$0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Spent</span>
+                    <span class="stat-value" id="stat-spent">$0</span>
+                </div>
+                <div class="data-actions">
+                    <button class="data-btn" id="export-btn" title="Export wishlist as JSON">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 10v2.5a1 1 0 001 1h8a1 1 0 001-1V10M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Export
+                    </button>
+                    <button class="data-btn" id="import-btn" title="Import wishlist from JSON">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 10v2.5a1 1 0 001 1h8a1 1 0 001-1V10M8 10V2M5 5l3-3 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Import
+                    </button>
+                    <input type="file" id="import-file-input" accept=".json" style="display:none">
+                </div>
+            </div>
+        </aside>
+
+        <!-- ─── Main ─── -->
+        <main class="main" id="main-content">
+            <header class="main-header">
+                <div class="main-header-top">
+                    <button class="mobile-sidebar-btn" id="mobile-sidebar-btn" title="Open sidebar">
+                        <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </button>
+                    <h1 class="page-title" id="page-title">All Items</h1>
+                </div>
+
+                <div class="main-toolbar">
+                    <div class="toolbar-left">
+                        <button class="toolbar-btn" id="filter-toggle-btn" title="Toggle filters">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                            <span>Filter</span>
+                        </button>
+                        <select class="toolbar-select" id="sort-select" title="Sort items">
+                            <option value="date-desc">Newest first</option>
+                            <option value="date-asc">Oldest first</option>
+                            <option value="price-asc">Price: Low → High</option>
+                            <option value="price-desc">Price: High → Low</option>
+                            <option value="name-asc">Name: A → Z</option>
+                            <option value="name-desc">Name: Z → A</option>
+                            <option value="priority">Priority</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="view-switcher" id="view-switcher">
+                            <button class="view-btn active" data-layout="grid" id="btn-grid" title="Grid view">
+                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9.5" y="1.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1.5" y="9.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+                            </button>
+                            <button class="view-btn" data-layout="list" id="btn-list" title="List view">
+                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 3h13M1.5 8h13M1.5 13h13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                            </button>
+                        </div>
+                        <button class="new-item-btn" id="new-item-btn">
+                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            <span>New</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Filter Panel -->
+            <div class="filter-panel" id="filter-panel">
+                <div class="filter-row">
+                    <span class="filter-label">Priority</span>
+                    <div class="chip-group" id="filter-priority-chips">
+                        <button class="chip active" data-priority="all">All</button>
+                        <button class="chip" data-priority="must-have">🔥 Must-Have</button>
+                        <button class="chip" data-priority="nice-to-have">⭐ Nice-to-Have</button>
+                        <button class="chip" data-priority="maybe">💭 Maybe</button>
+                    </div>
+                </div>
+                <div class="filter-row">
+                    <span class="filter-label">Price</span>
+                    <div class="price-inputs">
+                        <input type="number" class="price-input" id="price-min" placeholder="Min" min="0" step="1">
+                        <span class="price-sep">–</span>
+                        <input type="number" class="price-input" id="price-max" placeholder="Max" min="0" step="1">
+                        <button class="price-apply-btn" id="price-apply-btn">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Grid / List -->
+            <section class="items-area" id="items-area">
+                <div class="items-grid" id="items-grid"></div>
+            </section>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                        <rect x="12" y="8" width="40" height="48" rx="6" stroke="#d4d4d0" stroke-width="2"/>
+                        <path d="M22 24h20M22 32h14M22 40h18" stroke="#d4d4d0" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="48" cy="48" r="12" fill="#f0f0ee" stroke="#d4d4d0" stroke-width="2"/>
+                        <path d="M45 48h6M48 45v6" stroke="#a0a09c" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2 class="empty-title">No items yet</h2>
+                <p class="empty-desc">Start building your wishlist — add items you're dreaming about, track prices, and stay organized.</p>
+                <button class="empty-cta" id="empty-cta-btn">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    Add your first item
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ─── Add / Edit Item Modal ─── -->
+    <div class="modal-backdrop" id="item-modal-backdrop">
+        <div class="modal" id="item-modal" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <h2 class="modal-heading" id="modal-heading">New item</h2>
+                <button class="modal-x" id="item-modal-close" title="Close">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <form id="item-form" novalidate>
+                <input type="hidden" id="edit-item-id">
+
+                <div class="field">
+                    <label for="field-name">Name <span class="req">*</span></label>
+                    <input type="text" id="field-name" placeholder="e.g., Sony WH-1000XM5" required autocomplete="off">
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="field-price">Price</label>
+                        <div class="prefix-input">
+                            <span class="prefix">$</span>
+                            <input type="number" id="field-price" placeholder="0.00" step="0.01" min="0">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="field-priority">Priority</label>
+                        <select id="field-priority">
+                            <option value="must-have">🔥 Must-Have</option>
+                            <option value="nice-to-have" selected>⭐ Nice-to-Have</option>
+                            <option value="maybe">💭 Maybe</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="field-category">Category</label>
+                    <select id="field-category"></select>
+                </div>
+
+                <div class="field">
+                    <label for="field-link">Store link</label>
+                    <input type="url" id="field-link" placeholder="https://…" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label for="field-image">Image URL</label>
+                    <input type="url" id="field-image" placeholder="Paste an image URL…" autocomplete="off">
+                    <div class="img-preview" id="img-preview">
+                        <img id="img-preview-el" alt="Preview">
+                        <button type="button" class="img-clear" id="img-clear-btn" title="Remove image">×</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="field-notes">Notes</label>
+                    <textarea id="field-notes" rows="3" placeholder="Any details or reminders…"></textarea>
+                </div>
+
+                <div class="modal-foot">
+                    <button type="button" class="btn-cancel" id="item-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn-save" id="item-modal-save">Add item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── Category Modal ─── -->
+    <div class="modal-backdrop" id="cat-modal-backdrop">
+        <div class="modal modal-narrow" id="cat-modal" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <h2 class="modal-heading">New category</h2>
+                <button class="modal-x" id="cat-modal-close" title="Close">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <form id="cat-form" novalidate>
+                <div class="field">
+                    <label for="cat-name">Name</label>
+                    <input type="text" id="cat-name" placeholder="e.g., Travel" required autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="cat-emoji">Emoji</label>
+                    <input type="text" id="cat-emoji" placeholder="e.g., ✈️" maxlength="4" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label>Color</label>
+                    <div class="color-dots" id="cat-color-dots">
+                        <button type="button" class="dot active" data-color="blue"></button>
+                        <button type="button" class="dot" data-color="purple"></button>
+                        <button type="button" class="dot" data-color="pink"></button>
+                        <button type="button" class="dot" data-color="red"></button>
+                        <button type="button" class="dot" data-color="orange"></button>
+                        <button type="button" class="dot" data-color="yellow"></button>
+                        <button type="button" class="dot" data-color="green"></button>
+                        <button type="button" class="dot" data-color="teal"></button>
+                        <button type="button" class="dot" data-color="brown"></button>
+                        <button type="button" class="dot" data-color="gray"></button>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-cancel" id="cat-modal-cancel">Cancel</button>
+                    <button type="submit" class="btn-save">Add category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── Delete Confirm ─── -->
+    <div class="modal-backdrop" id="delete-modal-backdrop">
+        <div class="modal modal-narrow" id="delete-modal" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <h2 class="modal-heading">Delete item</h2>
+                <button class="modal-x" id="delete-modal-close" title="Close">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <p class="confirm-text">Are you sure you want to remove <strong id="delete-item-name"></strong> from your wishlist?</p>
+            <div class="modal-foot">
+                <button class="btn-cancel" id="delete-cancel">Cancel</button>
+                <button class="btn-danger" id="delete-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Toasts ─── -->
+    <div class="toast-rack" id="toast-rack"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
